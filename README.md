@@ -139,6 +139,25 @@ python -m playwright install chromium
 - 本軟體依 MIT 授權「按現狀」提供，不附任何形式的保證；作者不對使用本軟體造成的任何後果負責。
 - README 裡的插圖為示意圖，並非實際程式畫面。
 
+## 網站管理者與濫用回報
+
+SpiderNote 是個人維護的通用工具，任何人都能下載使用，作者無法控制每個人如何使用它，程式也沒有任何回傳或追蹤功能，所以不會知道是誰在使用。
+
+**如果你是網站管理者，發現有人用這個工具造成困擾：**
+
+- 它在請求中會自稱 `SpiderNote/0.1 (+https://github.com/ninjaren/SpiderNote)`，可以在伺服器日誌中辨認。
+- 想完全拒絕，在網站的 `robots.txt` 加上下面兩行。程式預設會遵守，而且介面上沒有關閉這項檢查的選項。
+
+  ```
+  User-agent: SpiderNote
+  Disallow: /
+  ```
+
+- 想限制速度，可在 `robots.txt` 用 `Crawl-delay` 設定間隔。程式會遵守，最多等 10 秒。
+- 若仍有被濫用的情形（例如無視上述設定），歡迎到 [Issues](https://github.com/ninjaren/SpiderNote/issues) 回報，請附上時間與日誌中的請求紀錄。我會盡力回覆，並視情況調整程式的預設行為或說明。涉及安全漏洞請改用 [SECURITY.md](SECURITY.md) 的私下回報管道。
+
+**請求濫用的是使用者，不是工具本身。** 作者無法替使用者的行為處理或負責，但會盡力讓工具的預設行為保持友善。
+
 ## 授權
 
 以 [MIT License](LICENSE) 授權。
