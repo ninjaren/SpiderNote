@@ -44,7 +44,10 @@ from app.plugins import load_builtin_plugins
 
 from .robots import RobotsChecker
 
-USER_AGENT = "PersonalWebCrawler/0.1 (personal research use)"
+# 對外自我介紹：「產品名/版本 (+專案網址)」是爬蟲的慣例格式。
+# 網站管理者在日誌裡看到這串字，就能找到專案頁面了解是誰、為什麼在爬，也知道怎麼聯絡或要求停止。
+# 注意：robots.txt 比對只看 "/" 之前的產品名（SpiderNote），所以網站可以用 User-agent: SpiderNote 專門管我們
+USER_AGENT = "SpiderNote/0.1 (+https://github.com/ninjaren/SpiderNote)"
 MAX_CRAWL_DELAY = 10.0  # 就算 robots.txt 要求更久，也最多等這麼多秒
 
 

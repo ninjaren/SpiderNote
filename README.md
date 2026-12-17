@@ -10,7 +10,9 @@
 
 ## 開啟程式
 
-**手上已有 Windows 版 `WebCrawler.exe`**，點兩下就能開啟。讀取一般網頁、編輯和匯出都不需要先安裝 AI。
+**使用 Windows 版**：到 [Releases](https://github.com/ninjaren/SpiderNote/releases) 下載 `SpiderNote-…-win64.zip`，解壓縮後打開資料夾，點兩下 `WebCrawler.exe` 就能開啟。讀取一般網頁、編輯和匯出都不需要先安裝 AI。
+
+> 第一次開啟時，Windows 可能跳出「Windows 已保護您的電腦」。這是因為程式沒有付費的數位簽章，並不代表有問題。確認檔案是從本專案的 Releases 下載後，可按「其他資訊」→「仍要執行」。想自己確認內容，也可以改用下面的原始碼方式。
 
 **從 GitHub 下載原始碼**，請先安裝 Python 3.11 或更新版本。若下載的是 ZIP，先解壓縮，打開看得到 `main.py` 和 `requirements.txt` 的資料夾。
 
@@ -141,7 +143,7 @@ python -m playwright install chromium
 
 以 [MIT License](LICENSE) 授權。
 
-專案使用的第三方套件各有授權：PySide6（LGPL-3.0）、Playwright 與 requests（Apache-2.0）、Beautiful Soup 與 lxml（MIT／BSD）。若要散布打包後的 `WebCrawler.exe`，請另外附上這些套件的授權聲明。
+專案使用的第三方套件各有授權：PySide6（LGPL-3.0）、Playwright 與 requests（Apache-2.0）、Beautiful Soup 與 lxml（MIT／BSD）。打包版附帶的授權全文見 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。
 
 ## 開發者指南
 
@@ -188,11 +190,13 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests
 ```
 
-若要製作含 Playwright 驅動程式的單一 Windows 執行檔，在專案根目錄開啟 PowerShell 執行以下指令。
+若要製作含 Playwright 驅動程式的 Windows 版，在專案根目錄開啟 PowerShell 執行以下指令。
 
 ```powershell
 python -m pip install -r requirements-dev.txt playwright
-.\build_exe.ps1
+.\build_exe.ps1 -Version v0.1.0
 ```
 
-[打包腳本](build_exe.ps1) 會產生 `dist\WebCrawler.exe` 並自動執行自我檢查。執行檔不含 Chromium 瀏覽器，使用動態網頁功能時再另外安裝即可。
+[打包腳本](build_exe.ps1) 會產生資料夾式的 `dist\WebCrawler\`，自動執行自我檢查，並壓成 `dist\SpiderNote-v0.1.0-win64.zip`。採資料夾式是因為 PySide6／Qt 是 LGPL 授權，函式庫需要以獨立檔案存在，使用者才能替換。打包結果不含 Chromium 瀏覽器，使用動態網頁功能時再另外安裝即可。
+
+發行時請一併附上 [LICENSE](LICENSE) 與 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)（腳本會自動放進 zip）。

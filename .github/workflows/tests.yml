@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unittest:
+    # 用 Windows：這是主要目標平台，Qt 的字型與離屏繪圖也不必另外裝系統套件
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen  # 沒有螢幕的環境，Qt 改用離屏模式
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: 安裝相依套件
+        run: python -m pip install -r requirements.txt
+      # 不安裝 Playwright：需要真瀏覽器的測試會自動略過，其餘測試照常執行
+      - name: 執行測試
+        run: python -m unittest discover -s tests -v
