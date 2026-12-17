@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# 本機設定檔（可能含 API Key，不可進版控）
+settings.json
+.env
+# 爬取輸出
+output/
+*.log
+build/
+dist/
+*.spec
