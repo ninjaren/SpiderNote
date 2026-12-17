@@ -4,7 +4,10 @@
 沒安裝時整個檔案自動跳過。
 """
 
+import base64
+import hashlib
 import os
+import socket
 import sys
 import threading
 import unittest
@@ -47,12 +50,61 @@ def start(handler):
     return server
 
 
+class WsServer:
+    """極簡 WebSocket 伺服器：只做握手，用來計算「有幾個連線打進來」。
+
+    不需要真的收發訊息：被擋下的連線根本不會抵達這裡，connections 就是 0。
+    """
+
+    _GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"  # WebSocket 規格規定的固定字串
+
+    def __init__(self) -> None:
+        self.sock = socket.socket()
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.listen(5)
+        self.port = self.sock.getsockname()[1]
+        self.connections = 0
+        threading.Thread(target=self._accept_loop, daemon=True).start()
+
+    def _accept_loop(self) -> None:
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return  # 伺服器已關閉
+            self.connections += 1
+            threading.Thread(target=self._handshake, args=(conn,), daemon=True).start()
+
+    def _handshake(self, conn: socket.socket) -> None:
+        try:
+            request = conn.recv(4096).decode("latin1")
+            key = next((line.split(":", 1)[1].strip() for line in request.split("\r\n")
+                        if line.lower().startswith("sec-websocket-key")), None)
+            if key:
+                accept = base64.b64encode(hashlib.sha1((key + self._GUID).encode()).digest()).decode()
+                conn.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                              f"Connection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n").encode())
+                conn.recv(1)  # 保持連線，直到對方關閉
+        except OSError:
+            pass
+        finally:
+            conn.close()
+
+    def close(self) -> None:
+        self.sock.close()
+
+
 class PlaywrightTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         load_builtin_plugins()
         cls.secret = start(SecretHandler)
         secret_port = cls.secret.server_port
+        # 兩個 WebSocket 伺服器：一個被視為「內部位址」（必須擋），一個是正常的（必須放行）
+        cls.ws_blocked = WsServer()
+        cls.ws_allowed = WsServer()
+        ws_blocked_port, ws_allowed_port = cls.ws_blocked.port, cls.ws_allowed.port
+        cls.blocked_ports = (secret_port, ws_blocked_port)
 
         # 文字用 join 拼出來，讓原始碼中不含完整字串：只有 JavaScript 真的執行後，畫面上才會出現
         class Site(BaseHTTPRequestHandler):
@@ -65,6 +117,9 @@ class PlaywrightTest(unittest.TestCase):
                       </script></body></html>""",
                     "/sub": "<html><head><title>子頁</title></head><body><p id=p></p><script>document.getElementById('p').textContent=['子頁','內容'].join('').repeat(30)</script></body></html>",
                     "/redir": None,
+                    # 頁面裡的 JavaScript 嘗試開 WebSocket（Playwright 的一般 route 攔截不到這種連線）
+                    "/ws-blocked": f"<html><body><p>ws</p><script>new WebSocket('ws://127.0.0.1:{ws_blocked_port}/x');</script></body></html>",
+                    "/ws-allowed": f"<html><body><p>ws</p><script>new WebSocket('ws://127.0.0.1:{ws_allowed_port}/x');</script></body></html>",
                 }
                 if self.path == "/old":  # 正常的同網站導向
                     self.send_response(302)
@@ -99,14 +154,18 @@ class PlaywrightTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.site.shutdown()
         cls.secret.shutdown()
+        cls.ws_blocked.close()
+        cls.ws_allowed.close()
 
     def setUp(self):
         hits.clear()
+        self.ws_blocked.connections = 0
+        self.ws_allowed.connections = 0
         # 規則包：只有「內部服務」連接埠被視為不安全（模擬 SSRF 檢查）
         self.policy = FetchPolicy(
             check_navigation=self._check_navigation,
             wait_turn=lambda url: None,
-            is_safe=lambda url: f":{self.secret_port}" not in url,
+            is_safe=lambda url: not any(f":{p}" in url for p in self.blocked_ports),
             timeout=20,
             max_bytes=5_000_000,
             user_agent="PwTest/1.0",
@@ -135,6 +194,16 @@ class PlaywrightTest(unittest.TestCase):
         self.assertIn("BLOCKED", res.content)  # 頁面的 fetch 被攔截而失敗
         self.assertNotIn("LEAK", res.content)
         self.assertEqual(hits, [])  # 內部服務完全沒收到請求
+
+    def test_websocket_to_blocked_address_is_blocked(self):
+        """頁面 JavaScript 想用 WebSocket 連內部位址：連線不可抵達對方。"""
+        self.fetch_or_skip(self.base + "/ws-blocked")
+        self.assertEqual(self.ws_blocked.connections, 0)
+
+    def test_websocket_to_allowed_address_still_works(self):
+        """對照組：安全的 WebSocket 必須照常連得上（確認攔截沒有把正常功能一起擋掉）。"""
+        self.fetch_or_skip(self.base + "/ws-allowed")
+        self.assertGreaterEqual(self.ws_allowed.connections, 1)
 
     def test_redirect_to_blocked_address_rejected(self):
         with self.assertRaises(FetchError):

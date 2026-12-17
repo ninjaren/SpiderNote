@@ -73,6 +73,9 @@ class PlaywrightFetcher:
             page = context.new_page()
             # 攔截這個頁面發出的「所有」請求（含 JavaScript 自己發的），交給 _handle_route 檢查
             page.route("**/*", lambda route: self._handle_route(route, page, policy))
+            # WebSocket 不會經過上面的 route：它是另一種連線，必須另外攔截，
+            # 否則惡意頁面的 JavaScript 可以用 new WebSocket("ws://localhost:...") 連到本機服務
+            page.route_web_socket("**/*", lambda ws: self._handle_websocket(ws, policy))
 
             try:
                 resp = page.goto(url, timeout=policy.timeout * 1000, wait_until="load")
@@ -141,6 +144,25 @@ class PlaywrightFetcher:
             # 頁面已關閉等情況，攔截失敗就放棄該請求
             try:
                 route.abort()
+            except Exception:
+                pass
+
+    @staticmethod
+    def _handle_websocket(ws, policy: FetchPolicy) -> None:
+        """攔截頁面開啟的 WebSocket：位址安全才轉送，否則直接關閉，連線不會送到對方。
+
+        安全檢查只認 http(s)，所以先把 ws:// 換成 http://、wss:// 換成 https:// 再檢查
+        （把開頭的 "ws" 換成 "http" 剛好兩種都適用）。
+        """
+        try:
+            if policy.is_safe("http" + ws.url[2:]):
+                ws.connect_to_server()  # 放行：之後的訊息由 Playwright 原樣轉送
+            else:
+                ws.close(code=1008, reason="blocked")  # 1008 = 違反政策
+        except Exception:
+            # 頁面已關閉等情況；保險起見盡量關掉這條連線，失敗就算了
+            try:
+                ws.close()
             except Exception:
                 pass
 

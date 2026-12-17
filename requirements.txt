@@ -3,4 +3,4 @@ beautifulsoup4>=4.12
 lxml>=5.0
 PySide6>=6.6
 # 選配：動態網頁支援（另需執行 playwright install chromium）
-# playwright>=1.40
+# playwright>=1.48  （WebSocket 攔截需要 1.48 以上）
