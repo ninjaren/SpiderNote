@@ -29,7 +29,7 @@
       <a href="#scope">爬取範圍</a>
       <a href="#start">開始使用</a>
       <a href="#faq">常見問題</a>
-      <a href="https://github.com/ninjaren/SpiderNote">GitHub</a>
+      <a href="https://github.com/ninjaren/SpiderNote" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
@@ -38,8 +38,8 @@
       <h1><span>把散在好幾頁的教學，</span><span>收成一份筆記</span></h1>
       <p class="lead">貼上第一頁的網址，SpiderNote 會沿著連結，把同一個網站的文字一頁頁帶回來。刪掉不要的段落，需要的話請電腦裡的 AI 列重點，最後存成 PDF、Markdown 或純文字。</p>
       <p class="actions">
-        <a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest">下載 Windows 版</a>
-        <a class="btn" href="https://github.com/ninjaren/SpiderNote">在 GitHub 看原始碼</a>
+        <a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest" target="_blank" rel="noopener">下載 Windows 版</a>
+        <a class="btn" href="https://github.com/ninjaren/SpiderNote" target="_blank" rel="noopener">在 GitHub 看原始碼</a>
       </p>
       <p class="fine">免費，MIT 授權。下載約 100 MB 的 zip，解壓縮就能用，不需要註冊帳號。</p>
     </div>
@@ -95,7 +95,7 @@
     <article class="step">
       <div class="step-copy">
         <h3><span class="num">2</span>請 AI 整理<small>可以跳過</small></h3>
-        <p>用你電腦上的 <a href="https://ollama.com">Ollama</a> 執行 AI 模型，文字不必上傳到雲端服務。</p>
+        <p>用你電腦上的 <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> 執行 AI 模型，文字不必上傳到雲端服務。</p>
         <dl>
           <dt>四種現成指令</dt><dd>摘要、重點條列、整理成文章、翻譯成繁體中文。也可以直接改成自己的要求，下次開啟會記得。</dd>
           <dt>長文自動分段</dt><dd>文章太長時會切成幾段依序處理，再視需要合併成一份。每段大小可以在設定調整。</dd>
@@ -242,7 +242,7 @@
     <h2>開始使用</h2>
     <div class="start">
       <ol class="todo">
-        <li><b>下載</b>到 <a href="https://github.com/ninjaren/SpiderNote/releases/latest">GitHub Releases</a> 下載檔名結尾是 <code>win64.zip</code> 的檔案。</li>
+        <li><b>下載</b>到 <a href="https://github.com/ninjaren/SpiderNote/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> 下載檔名結尾是 <code>win64.zip</code> 的檔案。</li>
         <li><b>解壓縮</b>整個 zip 都要解開，不要直接在壓縮檔裡執行。</li>
         <li><b>打開程式</b>在資料夾裡點兩下 <code>WebCrawler.exe</code>。</li>
         <li><b>先讀一頁試試</b>展開「爬取設定」，把最大深度改成 0，貼上一篇你有權使用的公開文章。</li>
@@ -256,7 +256,7 @@
     <div class="split extras">
       <div>
         <h3>想用 AI 整理</h3>
-        <p>安裝並啟動 <a href="https://ollama.com">Ollama</a>，再下載一個對話模型，例如：</p>
+        <p>安裝並啟動 <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>，再下載一個對話模型，例如：</p>
         <pre><code>ollama pull qwen3:8b</code></pre>
         <p>回到「LLM 整理」，按「重新整理模型」就會出現在選單裡。</p>
         <h3>想讀動態網頁</h3>
@@ -265,7 +265,7 @@
         <p>需要 Python 3.11 或更新版本。在專案資料夾裡執行：</p>
         <pre><code>python -m pip install -r requirements.txt
 python main.py</code></pre>
-        <p>習慣打指令的人，可以用 <code>cli.py</code> 直接把文字存成檔案。用法寫在 <a href="https://github.com/ninjaren/SpiderNote#命令列">README</a>。</p>
+        <p>習慣打指令的人，可以用 <code>cli.py</code> 直接把文字存成檔案。用法寫在 <a href="https://github.com/ninjaren/SpiderNote#命令列" target="_blank" rel="noopener">README</a>。</p>
       </div>
       <figure>
         <a class="shot" href="images/settings-dialog.webp"><img loading="lazy" src="images/settings-dialog.webp" width="1040" height="872" alt="設定視窗：Ollama 位址、分段大小、爬取預設值，以及「下載動態網頁瀏覽器（約 120MB）」按鈕。"></a>
@@ -284,7 +284,7 @@ python main.py</code></pre>
       <details><summary>模型清單是空的怎麼辦？</summary><p>確認 Ollama 已經啟動，而且下載過對話模型，再按「重新整理模型」。如果 Ollama 不在預設位址，到「設定」修改。</p></details>
       <details><summary>Mac 或 Linux 可以用嗎？</summary><p>目前只提供 Windows 的打包版本。其他系統可以試著從原始碼執行。</p></details>
       <details id="site-owner"><summary>我是網站管理者，不希望被這個工具讀取</summary><p>在網站的 robots.txt 加上這兩行，程式就會略過整個網站：</p><pre><code>User-agent: SpiderNote
-Disallow: /</code></pre><p>伺服器日誌裡，它的名稱是 <code>SpiderNote/0.1</code>。如果仍然造成困擾，請帶著時間與日誌紀錄到 <a href="https://github.com/ninjaren/SpiderNote/issues">Issues</a> 回報。</p></details>
+Disallow: /</code></pre><p>伺服器日誌裡，它的名稱是 <code>SpiderNote/0.1</code>。如果仍然造成困擾，請帶著時間與日誌紀錄到 <a href="https://github.com/ninjaren/SpiderNote/issues" target="_blank" rel="noopener">Issues</a> 回報。</p></details>
     </div>
   </section>
 </main>
@@ -292,13 +292,13 @@ Disallow: /</code></pre><p>伺服器日誌裡，它的名稱是 <code>SpiderNote
 <footer class="foot">
   <div class="wrap">
     <p class="foot-cta">挑一篇想留下來的教學，試著讀讀看。</p>
-    <p class="actions"><a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest">下載 Windows 版</a></p>
+    <p class="actions"><a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest" target="_blank" rel="noopener">下載 Windows 版</a></p>
     <p class="foot-links">
-      <a href="https://github.com/ninjaren/SpiderNote">原始碼</a>
-      <a href="https://github.com/ninjaren/SpiderNote#readme">使用說明</a>
-      <a href="https://github.com/ninjaren/SpiderNote/issues">回報問題</a>
-      <a href="https://github.com/ninjaren/SpiderNote/blob/main/SECURITY.md">回報安全漏洞</a>
-      <a href="https://github.com/ninjaren/SpiderNote/blob/main/LICENSE">MIT 授權</a>
+      <a href="https://github.com/ninjaren/SpiderNote" target="_blank" rel="noopener">原始碼</a>
+      <a href="https://github.com/ninjaren/SpiderNote#readme" target="_blank" rel="noopener">使用說明</a>
+      <a href="https://github.com/ninjaren/SpiderNote/issues" target="_blank" rel="noopener">回報問題</a>
+      <a href="https://github.com/ninjaren/SpiderNote/blob/main/SECURITY.md" target="_blank" rel="noopener">回報安全漏洞</a>
+      <a href="https://github.com/ninjaren/SpiderNote/blob/main/LICENSE" target="_blank" rel="noopener">MIT 授權</a>
     </p>
     <p class="fine">本軟體按現狀提供，不附任何形式的保證，如何使用由使用者自行負責。使用前請確認網站允許自動讀取，並遵守它的服務條款。</p>
   </div>
