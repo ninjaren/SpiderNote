@@ -232,6 +232,8 @@ class CrawlPage(QWidget):
         layout.setContentsMargins(6, 6, 6, 6)
 
         self.results_stack = QStackedWidget()
+        # 視窗高度不夠時由結果區讓出空間；否則展開爬取設定後，上方的輸入框會被壓扁
+        self.results_stack.setMinimumHeight(80)
         self.results_stack.addWidget(EmptyState(
             "還沒有內容", "在上方貼上網址並按「開始爬取」，爬到的頁面會即時顯示在這裡。"))
 

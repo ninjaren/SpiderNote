@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 try:
     from PySide6.QtCore import QEventLoop, QTimer
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QWidget
 except ImportError:  # 沒裝 PySide6 就跳過整個檔案
     raise unittest.SkipTest("未安裝 PySide6")
 
@@ -20,6 +20,7 @@ from app.core.models import FetchResult
 from app.services.crawler import Crawler
 from app.core.settings import SettingsStore
 from app.ui.main_window import MainWindow
+from app.ui.theme import apply_theme
 
 LONG = "這是測試內容。" * 30
 BASE = "http://fake.test"
@@ -109,6 +110,22 @@ class MainWindowTest(unittest.TestCase):
         p.start_btn.click()
         self.assertIsNone(p._thread)
         self.assertIn("貼上網址", p.status_label.text())
+
+    def test_expanded_settings_not_squashed(self):
+        """展開爬取設定時，即使視窗縮到最小，設定區的元件也不能被壓扁。"""
+        apply_theme(self.app)  # 欄位高度由樣式表決定，要套用主題才測得準
+        self.addCleanup(self.app.setStyleSheet, "")
+        w = make_window(make_factory(SlowFakeFetcher()))
+        w.show()
+        self.addCleanup(w.close)
+        w.crawl_page.settings_toggle.setChecked(True)
+        for height in (w.minimumHeight(), 780):  # 最小高度與預設高度
+            w.resize(1180, height)
+            self.app.processEvents()
+            for child in w.crawl_page.settings_frame.findChildren(QWidget):
+                if child.isVisible():
+                    self.assertGreaterEqual(child.height(), child.minimumSizeHint().height(),
+                                            f"視窗高 {height} 時 {type(child).__name__} 被壓扁")
 
     def test_crawl_shows_result_and_restores_buttons(self):
         w = make_window(make_factory(SlowFakeFetcher()))
