@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpiderNote：把散在好幾頁的教學，收成一份筆記</title>
+<meta name="description" content="SpiderNote 是免費開源的 Windows 網頁文字爬蟲。貼上網址，它會沿著連結收集同一個網站的文字，可用本機 AI（Ollama）整理重點，再匯出 PDF、Markdown 或純文字。">
+<meta name="theme-color" content="#ABE9CD">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="SpiderNote：把散在好幾頁的教學，收成一份筆記">
+<meta property="og:description" content="貼上網址，收集整個教學區的文字，用本機 AI 整理重點，再存成 PDF、Markdown 或純文字。免費開源。">
+<meta property="og:image" content="https://raw.githubusercontent.com/ninjaren/SpiderNote/main/docs/images/webcrawler-guide.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<div class="hero">
+  <header class="wrap nav">
+    <a class="brand" href="#top" id="top"><img src="favicon.svg" alt="" width="36" height="36">SpiderNote</a>
+    <nav aria-label="頁面導覽">
+      <a href="#steps">操作畫面</a>
+      <a href="#scope">爬取範圍</a>
+      <a href="#start">開始使用</a>
+      <a href="#faq">常見問題</a>
+      <a href="https://github.com/ninjaren/SpiderNote">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="wrap hero-body">
+    <div class="hero-copy">
+      <h1><span>把散在好幾頁的教學，</span><span>收成一份筆記</span></h1>
+      <p class="lead">貼上第一頁的網址，SpiderNote 會沿著連結，把同一個網站的文字一頁頁帶回來。刪掉不要的段落，需要的話請電腦裡的 AI 列重點，最後存成 PDF、Markdown 或純文字。</p>
+      <p class="actions">
+        <a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest">下載 Windows 版</a>
+        <a class="btn" href="https://github.com/ninjaren/SpiderNote">在 GitHub 看原始碼</a>
+      </p>
+      <p class="fine">免費，MIT 授權。下載約 100 MB 的 zip，解壓縮就能用，不需要註冊帳號。</p>
+    </div>
+    <div class="dangle" aria-hidden="true">
+      <svg viewBox="0 -900 300 1150" class="spider">
+        <path class="thread" d="M152 -900V14"/>
+        <g class="legs"><path d="M75 85Q36 50 29 98"/><path d="M72 110Q24 94 10 133"/><path d="M73 135Q20 130 19 178"/><path d="M82 156Q40 158 50 210"/><path d="M225 80Q262 42 268 90"/><path d="M230 102Q276 82 290 119"/><path d="M230 130Q284 120 285 165"/><path d="M225 152Q264 152 258 200"/></g>
+        <ellipse class="body" cx="150" cy="113" rx="83" ry="80"/>
+        <circle class="eye" cx="118" cy="111" r="25"/><circle class="eye" cx="180" cy="108" r="25"/>
+        <circle class="pupil" cx="122" cy="118" r="13.500"/><circle class="pupil" cx="176" cy="115" r="13.500"/>
+        <circle fill="#fff" cx="118" cy="113" r="4.500"/><circle fill="#fff" cx="172" cy="110" r="4.500"/>
+        <circle class="cheek" cx="94" cy="142" r="9"/><circle class="cheek" cx="206" cy="138" r="9"/>
+        <path class="smile" d="M141 140Q150 150 159 139"/>
+        <path class="hat" d="M101 47C107 24 117 15 130 10L175 9C187 15 195 25 197 44C212 47 222 52 221 58S212 62 205 61L178 58L104 46Z"/>
+        <path class="page" d="M76 162C102 153 135 161 152 176C170 160 200 150 228 155L152 184Z"/>
+        <path class="book" d="M72 162L152 181L155 240L75 226Z"/><path class="book" d="M152 181L231 155L235 218L155 240Z"/>
+        <path class="lines" d="M96 188L127 195M96 201L117 205"/>
+        <circle class="hand" cx="77" cy="190" r="13"/><circle class="hand" cx="231" cy="183" r="13"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <figure class="wrap hero-shot">
+    <a class="shot" href="images/crawl-done.webp">
+      <img src="images/crawl-done.webp" srcset="images/crawl-done-1180.webp 1180w, images/crawl-done.webp 2360w" sizes="(min-width: 1240px) 1160px, 94vw" width="2360" height="1560" fetchpriority="high" alt="SpiderNote 主視窗：左側是三個步驟，右側列出爬到的六個頁面與字數，並預覽「第三課：下鍋與翻面」的文字內容。">
+    </a>
+    <figcaption>程式的實際畫面，點圖可以放大。截圖中的「鬆餅教室」是為了示範而自製的網站。</figcaption>
+  </figure>
+
+  <section id="steps" class="wrap section">
+    <h2>三個步驟，從網址到檔案</h2>
+    <p class="intro">程式左側就是這三步。中間的 AI 整理可以跳過，不裝任何 AI 也能完成筆記。</p>
+
+    <article class="step">
+      <div class="step-copy">
+        <h3><span class="num">1</span>爬取網頁</h3>
+        <p>貼上網址，按「開始爬取」。小蜘蛛會先讀起始頁，再沿著頁面裡的連結往下讀。</p>
+        <dl>
+          <dt>邊讀邊看</dt><dd>每讀完一頁，標題、網址和字數就出現在清單。點任何一頁，右邊馬上看到它的文字。</dd>
+          <dt>只留正文</dt><dd>選單、頁首頁尾、側邊欄和表單會先拿掉。同一個網址不會重複讀。</dd>
+          <dt>隨時停止</dt><dd>按「停止」後，已經讀到的頁面都會留著，一樣可以整理和匯出。</dd>
+          <dt>動態網頁也能試</dt><dd>有些網頁要等程式跑完才出現文章。讀到的字太少時，會自動改用瀏覽器再讀一次。這項功能需要另外下載 Chromium。</dd>
+        </dl>
+      </div>
+      <figure>
+        <a class="shot" href="images/crawl-running.webp"><img loading="lazy" src="images/crawl-running.webp" srcset="images/crawl-running-1180.webp 1180w, images/crawl-running.webp 2360w" sizes="(min-width: 960px) 760px, 94vw" width="2360" height="1560" alt="爬取進行中：進度列顯示正在讀第 5 頁，已讀 4 頁共 769 字，「停止」按鈕可以按。"></a>
+        <figcaption>正在讀第 5 頁，前 4 頁已經可以點開來看。</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div class="step-copy">
+        <h3><span class="num">2</span>請 AI 整理<small>可以跳過</small></h3>
+        <p>用你電腦上的 <a href="https://ollama.com">Ollama</a> 執行 AI 模型，文字不必上傳到雲端服務。</p>
+        <dl>
+          <dt>四種現成指令</dt><dd>摘要、重點條列、整理成文章、翻譯成繁體中文。也可以直接改成自己的要求，下次開啟會記得。</dd>
+          <dt>長文自動分段</dt><dd>文章太長時會切成幾段依序處理，再視需要合併成一份。每段大小可以在設定調整。</dd>
+          <dt>結果即時出現</dt><dd>AI 邊寫，畫面邊更新。中途按「取消」，已經寫出來的內容會留下。</dd>
+          <dt>隨時對照原文</dt><dd>AI 會漏掉東西。截圖這次示範，模型就漏了「補課」那一頁。切到「原始文字」核對，再決定要不要採用。</dd>
+        </dl>
+      </div>
+      <figure>
+        <a class="shot" href="images/polish-done.webp"><img loading="lazy" src="images/polish-done.webp" srcset="images/polish-done-1180.webp 1180w, images/polish-done.webp 2360w" sizes="(min-width: 960px) 760px, 94vw" width="2360" height="1560" alt="LLM 整理頁面：選擇「重點條列」指令與 llava:7b 模型，把 2,135 字的來源整理成 723 字的條列重點。"></a>
+        <figcaption>選「重點條列」，把 2,135 字的來源整理成 723 字。這是本機模型 llava:7b 的實際輸出。</figcaption>
+      </figure>
+    </article>
+
+    <article class="step">
+      <div class="step-copy">
+        <h3><span class="num">3</span>編輯與匯出</h3>
+        <p>把內容改成自己的筆記，看過排版再存檔。</p>
+        <dl>
+          <dt>直接修改</dt><dd>刪段落、補註解都在同一個視窗完成。用 <code># 標題</code> 和 <code>- 項目</code> 就能排版。</dd>
+          <dt>先看預覽</dt><dd>切到「預覽」，看看標題和清單排出來的樣子。</dd>
+          <dt>不怕蓋掉修改</dt><dd>你改過的內容要被新結果取代之前，程式會先問你。</dd>
+          <dt>存完就找得到</dt><dd>檔名會依網站和日期先幫你取好，存檔後按「開啟所在資料夾」就能看到檔案。</dd>
+        </dl>
+      </div>
+      <figure>
+        <a class="shot" href="images/export-done.webp"><img loading="lazy" src="images/export-done.webp" srcset="images/export-done-1180.webp 1180w, images/export-done.webp 2360w" sizes="(min-width: 960px) 760px, 94vw" width="2360" height="1560" alt="編輯與匯出頁面：在「預覽」分頁看到排版後的食譜筆記，上方顯示已儲存為鬆餅筆記.pdf。"></a>
+        <figcaption>刪掉 AI 的開場白之後，存成「鬆餅筆記.pdf」。</figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <section id="scope" class="scope">
+    <div class="wrap section">
+      <h2>先決定小蜘蛛能走多遠</h2>
+      <p class="intro">把網站想成一本書，連結就像書裡的「請見第幾頁」。改改看下面的設定，看看哪些頁面會被讀進來。</p>
+
+      <div class="sim">
+        <form class="sim-controls" id="sim-form">
+          <p class="sim-start">起始網址<b>example.com/docs/</b></p>
+          <label for="sim-depth">最大深度 <output id="sim-depth-out">2</output></label>
+          <input id="sim-depth" type="range" min="0" max="3" value="2">
+          <p class="help" id="sim-depth-help"></p>
+          <label for="sim-pages">最多頁數 <output id="sim-pages-out">10</output></label>
+          <input id="sim-pages" type="range" min="1" max="10" value="10">
+          <p class="help">讀滿就停，起始頁也算一頁。</p>
+          <label class="check"><input id="sim-path" type="checkbox" checked>只爬起始網址所在路徑底下</label>
+          <label for="sim-exclude">排除網址符合</label>
+          <input id="sim-exclude" type="text" value="/draft/" autocomplete="off" spellcheck="false">
+          <p class="help">多條規則用逗號分開，<code>*</code> 代表任意文字。</p>
+        </form>
+        <div class="sim-result">
+          <p class="sim-count" id="sim-count" aria-live="polite"></p>
+          <ul class="tree" id="sim-tree"></ul>
+          <noscript><p>這個互動示範需要開啟 JavaScript。</p></noscript>
+        </div>
+      </div>
+
+      <div class="split">
+        <figure>
+          <a class="shot" href="images/settings-panel.webp"><img loading="lazy" src="images/settings-panel.webp" width="1784" height="625" alt="展開的爬取設定：最大深度 2、最多頁數 50、請求間隔 1 秒、只爬起始網址所在路徑底下，以及包含與排除規則欄位。"></a>
+          <figcaption>程式裡的「爬取設定」。數字是預設值，排除規則是示範時填入的。</figcaption>
+        </figure>
+        <div>
+          <h3>程式裡還有這些設定</h3>
+          <dl>
+            <dt>只包含網址符合</dt><dd>只想找特定主題時使用，例如 <code>/beginner/</code>。第一次建議留空，免得漏掉通往文章的目錄頁。</dd>
+            <dt>請求間隔</dt><dd>每次讀取之間至少等 0.5 秒，預設 1 秒，讓對方的網站喘口氣。</dd>
+          </dl>
+          <p>先用小範圍試一次。只想讀一篇文章，把最大深度設成 0 就好。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2>連結和過程，也幫你記下來</h2>
+    <div class="pair">
+      <figure>
+        <a class="shot" href="images/links.webp"><img loading="lazy" src="images/links.webp" width="1784" height="838" alt="連結分頁：列出課程目錄頁的 9 個連結，包含連結文字、網址與站內或站外，右下角有匯出全部連結（CSV）按鈕。"></a>
+        <figcaption><h3>連結清單</h3>每一頁提到的網址都列出來，標明站內或站外，連按兩下就用瀏覽器打開。想留著以後查，可以全部匯出成 CSV，用 Excel 開啟。</figcaption>
+      </figure>
+      <figure>
+        <a class="shot" href="images/log.webp"><img loading="lazy" src="images/log.webp" width="1784" height="838" alt="進度記錄分頁：依序列出讀過的 7 個網址，最後一頁因 robots.txt 不允許而略過。"></a>
+        <figcaption><h3>進度記錄</h3>少了哪一頁，看記錄就知道原因。這次有一頁草稿沒讀到，因為網站的 robots.txt 不允許。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap section formats">
+    <div>
+      <h2>存成你用得到的格式</h2>
+      <table>
+        <thead><tr><th scope="col">格式</th><th scope="col">適合</th><th scope="col">要注意</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PDF</th><td>列印、貼在冰箱上、傳給別人看</td><td>A4 排版，適合看和印。之後還想修改的話，請另存一份 Markdown。</td></tr>
+          <tr><th scope="row">Markdown</th><td>放進筆記軟體或 GitHub</td><td>標題和清單的格式會留著。</td></tr>
+          <tr><th scope="row">純文字</th><td>用記事本搜尋、複製</td><td>不含排版。</td></tr>
+          <tr><th scope="row">CSV</th><td>保存連結清單</td><td>在「爬取網頁」的「連結」分頁匯出。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="paper">
+      <a class="shot" href="images/pdf-page.webp"><img loading="lazy" src="images/pdf-page.webp" width="930" height="1316" alt="匯出的 PDF 第一頁，白底黑字列出鬆餅教室的材料與步驟。"></a>
+      <figcaption>上面那份筆記匯出的 PDF 第一頁</figcaption>
+    </figure>
+  </section>
+
+  <section class="manners">
+    <div class="wrap section">
+      <h2>對你的資料小心，對別人的網站客氣</h2>
+      <div class="three">
+        <div>
+          <h3>你的資料</h3>
+          <ul>
+            <li>沒有帳號，也沒有追蹤或回傳功能。</li>
+            <li>AI 預設連到你電腦上的 Ollama。</li>
+            <li>檔案存在哪裡，由你在存檔時決定。</li>
+            <li>網頁裡如果藏了想指揮 AI 的文字，會被當成一般內容處理。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>別人的網站</h3>
+          <ul>
+            <li>遵守 robots.txt，畫面上沒有關閉的選項。</li>
+            <li>網站用 Crawl-delay 要求放慢時會照做，最多等 10 秒。</li>
+            <li>只讀同一個網站，不會跟著連結跑到別站。</li>
+            <li>讀取時會表明自己是 SpiderNote。</li>
+          </ul>
+        </div>
+        <div>
+          <h3>它不會做的事</h3>
+          <ul>
+            <li>不繞過登入、付費牆或驗證碼。</li>
+            <li>不下載圖片、影片和附件，只收文字與連結。</li>
+            <li>不讀取本機和內部網路的網址。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">抓回來的內容可能受著作權保護，請用在個人學習與研究。轉載、散布或商用之前，先取得授權。</p>
+    </div>
+  </section>
+
+  <section id="start" class="wrap section">
+    <h2>開始使用</h2>
+    <div class="start">
+      <ol class="todo">
+        <li><b>下載</b>到 <a href="https://github.com/ninjaren/SpiderNote/releases/latest">GitHub Releases</a> 下載檔名結尾是 <code>win64.zip</code> 的檔案。</li>
+        <li><b>解壓縮</b>整個 zip 都要解開，不要直接在壓縮檔裡執行。</li>
+        <li><b>打開程式</b>在資料夾裡點兩下 <code>WebCrawler.exe</code>。</li>
+        <li><b>先讀一頁試試</b>展開「爬取設定」，把最大深度改成 0，貼上一篇你有權使用的公開文章。</li>
+      </ol>
+      <aside class="smart">
+        <h3>看到「Windows 已保護您的電腦」？</h3>
+        <p>這是因為程式沒有付費的數位簽章。先確認檔案是從上面的 GitHub Releases 下載的，再按「其他資訊」，選「仍要執行」。不放心的話，可以改從原始碼執行。</p>
+      </aside>
+    </div>
+
+    <div class="split extras">
+      <div>
+        <h3>想用 AI 整理</h3>
+        <p>安裝並啟動 <a href="https://ollama.com">Ollama</a>，再下載一個對話模型，例如：</p>
+        <pre><code>ollama pull qwen3:8b</code></pre>
+        <p>回到「LLM 整理」，按「重新整理模型」就會出現在選單裡。</p>
+        <h3>想讀動態網頁</h3>
+        <p>到左下角的「設定」，按「下載動態網頁瀏覽器」。大約 120 MB，只需要下載一次。</p>
+        <h3>想從原始碼執行</h3>
+        <p>需要 Python 3.11 或更新版本。在專案資料夾裡執行：</p>
+        <pre><code>python -m pip install -r requirements.txt
+python main.py</code></pre>
+        <p>習慣打指令的人，可以用 <code>cli.py</code> 直接把文字存成檔案。用法寫在 <a href="https://github.com/ninjaren/SpiderNote#命令列">README</a>。</p>
+      </div>
+      <figure>
+        <a class="shot" href="images/settings-dialog.webp"><img loading="lazy" src="images/settings-dialog.webp" width="1040" height="872" alt="設定視窗：Ollama 位址、分段大小、爬取預設值，以及「下載動態網頁瀏覽器（約 120MB）」按鈕。"></a>
+        <figcaption>「設定」視窗。常用的深度、頁數和間隔可以存成預設值。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section faq">
+    <h2>常見問題</h2>
+    <div>
+      <details><summary>一定要裝 AI 才能用嗎？</summary><p>不用。爬取、編輯、預覽和匯出都不需要 AI。讀完網頁後，直接點「編輯與匯出」就好。</p></details>
+      <details><summary>為什麼只讀到第一頁？</summary><p>先看「進度記錄」。常見的原因是最大深度設成 0、頁數已經到上限，或是下一頁不在起始網址的路徑底下。也可以打開「連結」，看看起始頁有沒有連到你要的文章。</p></details>
+      <details><summary>瀏覽器看得到文章，程式卻只讀到幾個字？</summary><p>這通常是動態網頁。到「設定」下載動態網頁瀏覽器，並確認「爬取設定」裡的「文字過少時改用瀏覽器」有勾選，再讀一次。</p></details>
+      <details><summary>AI 整理的內容可以直接相信嗎？</summary><p>請先核對。AI 可能漏掉條件或寫錯數字。建議先把原文匯出一份，整理完再用另一個檔名存摘要。</p></details>
+      <details><summary>模型清單是空的怎麼辦？</summary><p>確認 Ollama 已經啟動，而且下載過對話模型，再按「重新整理模型」。如果 Ollama 不在預設位址，到「設定」修改。</p></details>
+      <details><summary>Mac 或 Linux 可以用嗎？</summary><p>目前只提供 Windows 的打包版本。其他系統可以試著從原始碼執行。</p></details>
+      <details id="site-owner"><summary>我是網站管理者，不希望被這個工具讀取</summary><p>在網站的 robots.txt 加上這兩行，程式就會略過整個網站：</p><pre><code>User-agent: SpiderNote
+Disallow: /</code></pre><p>伺服器日誌裡，它的名稱是 <code>SpiderNote/0.1</code>。如果仍然造成困擾，請帶著時間與日誌紀錄到 <a href="https://github.com/ninjaren/SpiderNote/issues">Issues</a> 回報。</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-cta">挑一篇想留下來的教學，試著讀讀看。</p>
+    <p class="actions"><a class="btn btn-main" href="https://github.com/ninjaren/SpiderNote/releases/latest">下載 Windows 版</a></p>
+    <p class="foot-links">
+      <a href="https://github.com/ninjaren/SpiderNote">原始碼</a>
+      <a href="https://github.com/ninjaren/SpiderNote#readme">使用說明</a>
+      <a href="https://github.com/ninjaren/SpiderNote/issues">回報問題</a>
+      <a href="https://github.com/ninjaren/SpiderNote/blob/main/SECURITY.md">回報安全漏洞</a>
+      <a href="https://github.com/ninjaren/SpiderNote/blob/main/LICENSE">MIT 授權</a>
+    </p>
+    <p class="fine">本軟體按現狀提供，不附任何形式的保證，如何使用由使用者自行負責。使用前請確認網站允許自動讀取，並遵守它的服務條款。</p>
+  </div>
+</footer>
+
+<dialog class="zoom" id="zoom" aria-label="放大的截圖"><button type="button" id="zoom-close">關閉</button><div class="zoom-scroll"><img alt="" id="zoom-img"></div></dialog>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+// 介紹頁面的 Cloudflare 部署設定（與爬蟲程式本身無關）：把 site/ 當成靜態網站發布
+{
+  "name": "spidernote",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
